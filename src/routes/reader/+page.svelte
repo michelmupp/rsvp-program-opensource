@@ -334,10 +334,15 @@
 
   function msPerWord(word: string = "") {
     const base = Math.max(10, Math.round(60000 / wpm));
-    if (/[.!?]$/.test(word)) return base * 2.5;
-    if (/-$/.test(word))     return base * 1.8;
-    if (/[,;:\-—]$/.test(word)) return base * 1.5;
-    if (/["„"»«]$/.test(word))  return base * 1.3;
+
+    // schließende Anführungszeichen/Klammern am Ende ignorieren
+    const core = word.replace(/["'“”„‘’»«)\]}]+$/, "");
+
+    if (/[.!?…]$/.test(core))      return base * 2.5; // Satzende
+    if (/[:;]$/.test(core))        return base * 1.8; // Doppelpunkt, Semikolon
+    if (/[,–—]$/.test(core))       return base * 1.5; // Komma, Gedankenstrich
+    if (/-$/.test(core))           return base * 1.3; // Bindestrich-Teil (Wort geht weiter)
+    if (core !== word)             return base * 1.3; // Wort endet mit Anführung/Klammer
     return base;
   }
 
@@ -727,9 +732,9 @@
     -webkit-touch-callout: none; touch-action: manipulation;
   }
   .word {
-    font-size: clamp(32px, 6vw, 72px); font-weight: 800;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    display: grid; grid-template-columns: 1fr 1ch 1fr; width: 100%; align-items: baseline;
+    font-size: clamp(32px, 6vw, 72px); font-weight: 700;
+    font-family: var(--font-reader);
+    display: grid; grid-template-columns: 1fr auto 1fr; width: 100%; align-items: baseline;
   }
   .left   { justify-self: end;    white-space: pre; }
   .center { justify-self: center; white-space: pre; color: var(--accent); }
@@ -739,12 +744,14 @@
   .sentence {
     font-size: 1.6rem; max-width: 600px; margin: auto;
     text-align: center; line-height: 1.6; padding: 20px;
+    font-family: var(--font-reader);
   }
   .paused-view {
     font-size: 1.6rem; max-width: 700px; margin: auto;
     text-align: center; line-height: 1.8; color: var(--muted);
     overflow-y: auto; max-height: 35vh; padding: 12px;
     scroll-behavior: smooth;
+    font-family: var(--font-reader);
   }
   .pause-word   { color: var(--muted); }
   .current-word { color: var(--text); font-weight: 700; }
